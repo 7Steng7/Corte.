@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/600.css';
+@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+
+/* Colours of the Corte mockups (canvas "Reportes mensuales con IA"): graphite, violet, amber. */
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --color-canvas: #0e0f13;
+  --color-bar: #0b0c10;
+  --color-surface: #17191f;
+  --color-raised: #1f222a;
+  --color-pill: #15161c;
+  --color-banner: #1c1d36;
+  --color-line: #262a33;
+  --color-field-line: #3a4050;
+
+  --color-ink: #ecedf2;
+  --color-soft: #c9cdd8;
+  --color-muted: #a0a6b4;
+
+  --color-accent: #8b8cff;
+  --color-accent-hover: #a5a6ff;
+  --color-accent-text: #a5a6ff;
+  --color-accent-soft: #23244a;
+  --color-nav-active: #2e3170;
+  --color-on-accent: #0e0f13;
+
+  --color-warn: #f5a524;
+  --color-warn-text: #fbc769;
+  --color-warn-soft: #3a2a10;
+  --color-warn-line: #5c4316;
+  --color-good: #3dd68c;
+  --color-bad: #ff7a6e;
+  --color-bad-soft: #3b1a1a;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
