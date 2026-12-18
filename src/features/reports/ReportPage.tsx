@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { usePeriods } from '@/features/overview/queries'
+import { FirstUpload } from '@/features/sources/FirstUpload'
 import { dateOnly, dateTime, formatDelta, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
 import { DeltaText } from '@/shared/ui/charts'
@@ -81,7 +82,8 @@ export function ReportPage() {
   const [allFigures, setAllFigures] = useState(false)
   const [confirmRegenerate, setConfirmRegenerate] = useState(false)
 
-  if (periods.isError) return <ErrorNotice error={periods.error} />
+  if (periods.isError) return <ErrorNotice error={periods.error} onRetry={() => void periods.refetch()} />
+  if (periods.data?.length === 0) return <FirstUpload title="Reporte" />
   if (!period || report.isPending) return <Loading />
   if (report.isError) return <ErrorNotice error={report.error} onRetry={() => void report.refetch()} />
 

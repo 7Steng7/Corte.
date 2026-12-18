@@ -253,7 +253,7 @@ export function MetricsPage() {
   if (metrics.isError) return <ErrorNotice error={metrics.error} onRetry={() => void metrics.refetch()} />
 
   const creating = metricId === 'nueva'
-  const selected = creating ? null : (metrics.data.find((m) => m.id === metricId) ?? (metricId ? undefined : metrics.data[0]))
+  const selected = creating ? null : (metrics.data.find((m) => m.id === metricId) ?? (metricId ? undefined : (metrics.data[0] ?? null)))
 
   return (
     <div className="space-y-5">
@@ -268,6 +268,7 @@ export function MetricsPage() {
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav aria-label="Lista de métricas" className="flex flex-col gap-0.5 self-start rounded-xl border border-line bg-surface p-2">
+          {metrics.data.length === 0 && <p className="px-3 py-2.5 text-sm text-muted">Todavía no hay métricas. Crea la primera.</p>}
           {metrics.data.map((m) => (
             <Link
               key={m.id}

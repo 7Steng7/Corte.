@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { dateOnly, dateTime, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
+import { FirstUpload } from '@/features/sources/FirstUpload'
 import { BarList } from '@/shared/ui/charts'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { QuestionsIcon, ReportIcon } from '@/shared/ui/icons'
@@ -26,6 +27,7 @@ export function OverviewPage() {
   }
 
   if (periods.isError) return <ErrorNotice error={periods.error} onRetry={() => void periods.refetch()} />
+  if (periods.data?.length === 0) return <FirstUpload title="Inicio" />
   if (!period || overview.isPending) return <Loading />
   if (overview.isError) return <ErrorNotice error={overview.error} onRetry={() => void overview.refetch()} />
 

@@ -109,6 +109,12 @@ export function SourcesPage() {
       />
       {upload.isError && <ErrorNotice error={upload.error} />}
 
+      {sources.data.length === 0 && (
+        <Card title="Todavía no hay fuentes">
+          <p className="text-sm text-muted">Sube el archivo de Excel o CSV con los datos del mes para empezar.</p>
+        </Card>
+      )}
+
       <section aria-label="Fuentes" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {sources.data.map((s) => (
           <button

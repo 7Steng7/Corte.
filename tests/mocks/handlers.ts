@@ -40,8 +40,6 @@ export function resetMocks() {
   resetState()
 }
 
-const PERIODS = ['2026-11', '2026-10']
-
 const DIMENSIONS: Record<string, typeof REGIONS> = { region: REGIONS, bodega: WAREHOUSES, canal: CHANNELS }
 
 function preview(definition: MetricDefinition): Preview {
@@ -129,10 +127,10 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
-  http.get(api('/periods'), () => (state.loggedIn ? HttpResponse.json(PERIODS) : unauthorized())),
+  http.get(api('/periods'), () => (state.loggedIn ? HttpResponse.json(state.periods) : unauthorized())),
   http.get(api('/overview/:period'), ({ params }) => {
     if (!state.loggedIn) return unauthorized()
-    if (!PERIODS.includes(String(params.period))) return problem(404, 'Not Found', 'No hay datos para ese mes.')
+    if (!state.periods.includes(String(params.period))) return problem(404, 'Not Found', 'No hay datos para ese mes.')
     return HttpResponse.json(overview(String(params.period)))
   }),
 

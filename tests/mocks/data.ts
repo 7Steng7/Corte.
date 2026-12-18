@@ -165,8 +165,11 @@ const settings = (): Settings => ({
   usage: { month: '2026-12', cost_usd: 1.2, budget_usd: 10, analyses: 1, questions: 46, suggestions: 12 },
 })
 
+const periods = () => ['2026-11', '2026-10']
+
 /** Mutable state of the fake API; reset between tests. */
 export const state = {
+  periods: periods(),
   report: novemberReport(),
   metrics: structuredClone(metrics),
   sources: sources(),
@@ -176,6 +179,7 @@ export const state = {
 }
 
 export function resetState() {
+  state.periods = periods()
   state.report = novemberReport()
   state.metrics = structuredClone(metrics)
   state.sources = sources()
