@@ -8,24 +8,33 @@ import { MorePage } from '@/features/settings/MorePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { SourcesPage } from '@/features/sources/SourcesPage'
 import { AppLayout } from './AppLayout'
+import { ErrorPage } from './ErrorPage'
 import { RequireAuth } from './RequireAuth'
 
+const screens: RouteObject[] = [
+  { path: '/', element: <OverviewPage /> },
+  { path: '/reporte/:period?', element: <ReportPage /> },
+  { path: '/metricas/:metricId?', element: <MetricsPage /> },
+  { path: '/fuentes', element: <SourcesPage /> },
+  { path: '/preguntas', element: <QuestionsPage /> },
+  { path: '/ajustes', element: <SettingsPage /> },
+  { path: '/mas', element: <MorePage /> },
+  { path: '*', element: <Navigate to="/" replace /> },
+]
+
 export const routes: RouteObject[] = [
-  { path: '/login', element: <LoginPage /> },
   {
-    element: <RequireAuth />,
+    errorElement: <ErrorPage />,
     children: [
+      { path: '/login', element: <LoginPage /> },
       {
-        element: <AppLayout />,
+        element: <RequireAuth />,
         children: [
-          { path: '/', element: <OverviewPage /> },
-          { path: '/reporte/:period?', element: <ReportPage /> },
-          { path: '/metricas/:metricId?', element: <MetricsPage /> },
-          { path: '/fuentes', element: <SourcesPage /> },
-          { path: '/preguntas', element: <QuestionsPage /> },
-          { path: '/ajustes', element: <SettingsPage /> },
-          { path: '/mas', element: <MorePage /> },
-          { path: '*', element: <Navigate to="/" replace /> },
+          {
+            element: <AppLayout />,
+            // Inside the layout, so the menu still works when one screen breaks.
+            children: [{ errorElement: <ErrorPage />, children: screens }],
+          },
         ],
       },
     ],
