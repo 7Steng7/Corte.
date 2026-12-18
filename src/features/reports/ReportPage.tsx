@@ -286,7 +286,7 @@ export function ReportPage() {
             </div>
           ) : (
             r.pdf_url && (
-              <a href={r.pdf_url} className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent">
+              <a href={r.pdf_url} download={`reporte-${r.period}.pdf`} className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent">
                 Descargar PDF
               </a>
             )

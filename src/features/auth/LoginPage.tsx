@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '@/shared/api/client'
+import { DEMO, DEMO_EMAIL, DEMO_PASSWORD } from '@/shared/demo'
 import { Button } from '@/shared/ui/Button'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { CheckIcon } from '@/shared/ui/icons'
@@ -44,8 +45,9 @@ export function LoginPage() {
           </p>
         </div>
         <form onSubmit={handleSubmit} className="w-full max-w-[400px] space-y-4">
-          <TextField label="Correo" name="email" type="email" autoComplete="username" placeholder="tu@empresa.com" required />
-          <TextField label="Contraseña" name="password" type="password" autoComplete="current-password" required />
+          <TextField label="Correo" name="email" type="email" autoComplete="username" defaultValue={DEMO ? DEMO_EMAIL : undefined} placeholder="tu@empresa.com" required />
+          <TextField label="Contraseña" name="password" type="password" autoComplete="current-password" defaultValue={DEMO ? DEMO_PASSWORD : undefined} required />
+          {DEMO && <p className="text-sm text-muted">Es una demo con datos de ejemplo: los datos de acceso ya están puestos.</p>}
           {badCredentials && (
             <p role="alert" className="text-sm text-bad">
               El correo o la contraseña no son correctos.

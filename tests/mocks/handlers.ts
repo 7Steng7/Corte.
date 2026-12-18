@@ -3,7 +3,9 @@ import type { MetricDefinition, Preview } from '@/features/metrics/api'
 import type { Answer } from '@/features/questions/api'
 import type { SettingsPatch } from '@/features/settings/api'
 import type { Source } from '@/features/sources/api'
-import { CHANNELS, checkFigures, DEMO_EMAIL, DEMO_PASSWORD, draftReport, finishReading, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
+import { DEMO_EMAIL, DEMO_PASSWORD } from '@/shared/demo'
+import { CHANNELS, checkFigures, draftReport, finishReading, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
+import { reportPdf } from './pdf'
 
 const api = (path: string) => `*/api/v1${path}`
 
@@ -165,7 +167,7 @@ export const handlers = [
     const wrong = report.figures.filter((f) => !f.matches)
     if (wrong.length) return problem(409, 'Conflict', `Hay cifras que no coinciden con los datos: ${wrong.map((f) => f.text).join(', ')}. Corrígelas antes de aprobar.`)
     await delay(300)
-    state.reports[period] = { ...report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: `/reportes/${period}.pdf` }
+    state.reports[period] = { ...report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: reportPdf(report, session.company.name) }
     return HttpResponse.json(state.reports[period])
   }),
   http.post(api('/reports/:period/regenerate'), async ({ params }) => {

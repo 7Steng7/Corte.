@@ -5,12 +5,11 @@ import type { BankQuestion } from '@/features/questions/api'
 import type { Report } from '@/features/reports/api'
 import type { Settings } from '@/features/settings/api'
 import type { Source } from '@/features/sources/api'
+import { DEMO_EMAIL } from '@/shared/demo'
 import { formatDelta, formatValue, periodLabel } from '@/shared/lib/format'
+import { reportPdf } from './pdf'
 
 // A fictitious operations company. Every number here is sample data.
-
-export const DEMO_EMAIL = 'analista@ejemplo.com'
-export const DEMO_PASSWORD = 'corte-demo'
 
 export const session: Session = {
   user: { id: 'u1', name: 'Analista de ejemplo', email: DEMO_EMAIL },
@@ -140,10 +139,13 @@ export function draftReport(period: string): Report {
   }
 }
 
-const reports = (): Record<string, Report> => ({
-  '2026-11': novemberReport(),
-  '2026-10': { ...draftReport('2026-10'), status: 'approved', trigger: 'schedule', generated_at: '2026-11-05T06:00:00-05:00', approved_at: '2026-11-05T10:20:00-05:00' },
-})
+const reports = (): Record<string, Report> => {
+  const october = draftReport('2026-10')
+  return {
+    '2026-11': novemberReport(),
+    '2026-10': { ...october, status: 'approved', trigger: 'schedule', generated_at: '2026-11-05T06:00:00-05:00', approved_at: '2026-11-05T10:20:00-05:00', pdf_url: reportPdf(october, session.company.name) },
+  }
+}
 
 export function novemberReport(): Report {
   return {

@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useSession } from '@/features/auth/authContext'
 import { HomeIcon, MetricsIcon, QuestionsIcon, ReportIcon, SettingsIcon, SourcesIcon } from '@/shared/ui/icons'
+import { DemoNotice } from '@/shared/ui/DemoNotice'
 import { Logo } from '@/shared/ui/Logo'
 
 const DESKTOP = [
@@ -35,6 +36,7 @@ export function AppLayout() {
   const { pathname } = useLocation()
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
+      <DemoNotice />
       <header className="sticky top-0 z-10 border-b border-line bg-bar">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8">
           <NavLink to="/" aria-label="Corte, inicio">

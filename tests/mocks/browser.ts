@@ -3,5 +3,5 @@ import { handlers, restoreMockSession } from './handlers'
 
 export async function startMocks() {
   restoreMockSession()
-  await setupWorker(...handlers).start({ onUnhandledFrame: 'bypass' })
+  await setupWorker(...handlers).start({ onUnhandledFrame: 'bypass', quiet: true })
 }

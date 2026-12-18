@@ -8,7 +8,7 @@ it('approves a report whose figures all match', async () => {
   expect(checks).toHaveTextContent('12 de 12')
   await user.click(screen.getByRole('button', { name: 'Aprobar y publicar' }))
   expect(await screen.findByText('Aprobado', { selector: 'span' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Descargar PDF' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Descargar PDF' })).toHaveAttribute('download', 'reporte-2026-11.pdf')
 })
 
 it('flags an edited number that is not in the data and blocks the approval', async () => {
