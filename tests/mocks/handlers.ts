@@ -3,7 +3,7 @@ import type { MetricDefinition, Preview } from '@/features/metrics/api'
 import type { Answer } from '@/features/questions/api'
 import type { SettingsPatch } from '@/features/settings/api'
 import type { Source } from '@/features/sources/api'
-import { CHANNELS, checkFigures, DEMO_EMAIL, DEMO_PASSWORD, draftReport, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
+import { CHANNELS, checkFigures, DEMO_EMAIL, DEMO_PASSWORD, draftReport, finishReading, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
 
 const api = (path: string) => `*/api/v1${path}`
 
@@ -201,7 +201,12 @@ export const handlers = [
     return HttpResponse.json(state.metrics[index])
   }),
 
-  http.get(api('/sources'), () => (state.loggedIn ? HttpResponse.json(state.sources) : unauthorized())),
+  http.get(api('/sources'), () => {
+    if (!state.loggedIn) return unauthorized()
+    const now = Date.now()
+    for (const s of state.sources) if (s.columns.length === 0 && now - Date.parse(s.updated_at) > 1_000) finishReading(s)
+    return HttpResponse.json(state.sources)
+  }),
   http.post(api('/sources'), async ({ request }) => {
     if (!state.loggedIn) return unauthorized()
     const file = (await request.formData()).get('file')
@@ -210,13 +215,7 @@ export const handlers = [
     if (!/\.(xlsx|csv)$/i.test(file.name)) return problem(422, 'Unprocessable Entity', 'Solo se aceptan archivos de Excel (.xlsx) o CSV.')
     if (file.size > 20 * 1024 * 1024) return problem(413, 'Payload Too Large', 'El archivo pesa más de 20 MB.')
     await delay(300)
-    const source: Source = {
-      id: `s${state.sources.length + 1}`, name: file.name, kind: file.name.endsWith('.csv') ? 'csv' : 'excel',
-      detail: file.name.endsWith('.csv') ? 'CSV · subido ahora' : 'Excel · subido ahora', rows: 0, updated_at: new Date().toISOString(), warnings: 0,
-      columns: [], quality: { read: 0, duplicates: 0, out_of_period: 0, missing_dimension: 0 },
-    }
-    state.sources.push(source)
-    return HttpResponse.json(source, { status: 201 })
+    return HttpResponse.json(addUpload(file.name), { status: 201 })
   }),
   http.patch(api('/sources/:id/columns'), async ({ params, request }) => {
     if (!state.loggedIn) return unauthorized()
@@ -267,6 +266,17 @@ export const handlers = [
     return HttpResponse.json(state.settings)
   }),
 ]
+
+/** A file just uploaded: its columns arrive later, like in the real API. */
+export function addUpload(name: string): Source {
+  const csv = /\.csv$/i.test(name)
+  const source: Source = {
+    id: `s${state.sources.length + 1}`, name, kind: csv ? 'csv' : 'excel', detail: `${csv ? 'CSV' : 'Excel'} · columnas de ejemplo`,
+    rows: 0, updated_at: new Date().toISOString(), warnings: 0, columns: [], quality: { read: 0, duplicates: 0, out_of_period: 0, missing_dimension: 0 },
+  }
+  state.sources.push(source)
+  return source
+}
 
 const noReport = () => problem(404, 'Not Found', 'Ese mes no tiene un reporte.')
 

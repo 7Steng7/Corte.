@@ -22,7 +22,7 @@ function Columns({ source }: { source: Source }) {
   const save = useUpdateColumns()
   const changed = source.columns.some((c) => usage[c.name] !== c.usage)
   if (source.columns.length === 0) {
-    return <Card><p className="text-sm text-muted">Estamos leyendo las columnas de {source.name}. Vuelve en unos segundos.</p></Card>
+    return <Card><p role="status" className="text-sm text-muted">Estamos leyendo las columnas de {source.name}. Aparecerán aquí en unos segundos.</p></Card>
   }
   return (
     <section aria-label={`Columnas de ${source.name}`} className="min-w-0 space-y-3">
@@ -127,7 +127,7 @@ export function SourcesPage() {
             <span className="flex w-full justify-between gap-2">
               <strong>{s.name}</strong>
               <span className={`text-xs font-semibold ${s.warnings ? 'text-warn-text' : 'text-good'}`}>
-                {s.warnings ? `${s.warnings} avisos` : 'Listo'}
+                {s.columns.length === 0 ? 'Leyendo…' : s.warnings ? `${s.warnings} avisos` : 'Listo'}
               </span>
             </span>
             <span className="text-sm text-muted">{s.detail}</span>
@@ -139,7 +139,8 @@ export function SourcesPage() {
 
       {selected && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <Columns key={selected.id} source={selected} />
+          {/* The key changes when the columns arrive, so the form starts with them. */}
+          <Columns key={`${selected.id}-${selected.columns.length}`} source={selected} />
           <aside className="space-y-3.5">
             <Card title="Calidad de los datos">
               <dl className="space-y-2 text-sm">

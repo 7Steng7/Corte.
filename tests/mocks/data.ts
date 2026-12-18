@@ -189,6 +189,14 @@ export const sources = (): Source[] => [
     quality: { read: 414, duplicates: 2, out_of_period: 0, missing_dimension: 0 } },
 ]
 
+/** The fake API does not open the file: any upload ends up with these columns. */
+export function finishReading(source: Source) {
+  const sample = sources()[0]!
+  source.columns = sample.columns
+  source.rows = sample.rows
+  source.quality = sample.quality
+}
+
 const questions = (): BankQuestion[] => [
   { id: 'q1', text: '¿Cómo vamos frente a la meta?', metric: 'Todas las métricas · vs. meta', variants: ['¿estamos cumpliendo?', '¿qué está bajo la meta?'], status: 'approved' },
   { id: 'q2', text: '¿Qué región tiene el menor % de entregas a tiempo?', metric: 'Entregas a tiempo · por región', variants: ['¿en qué parte del país estamos fallando con las entregas?', '¿dónde llegamos tarde?'], status: 'approved' },
