@@ -32,3 +32,22 @@ it('asks before regenerating the analysis', async () => {
   await user.click(within(dialog).getByRole('button', { name: 'Regenerar' }))
   expect(await screen.findByText(/\(a mano\)/)).toBeInTheDocument()
 })
+
+it('generates the report of a month that has none', async () => {
+  const { user } = renderApp('/reporte/2026-09')
+  await user.click(await screen.findByRole('button', { name: 'Generar reporte' }))
+  expect(await screen.findByText('Borrador', { selector: 'span' })).toBeInTheDocument()
+  expect(screen.getByRole('article', { name: 'Documento del reporte' })).toHaveTextContent('Septiembre cerró con 11.600 pedidos')
+  expect(screen.getByRole('button', { name: 'Aprobar y publicar' })).toBeEnabled()
+})
+
+it('opens the approved report of an earlier month', async () => {
+  renderApp('/reporte/2026-10')
+  expect(await screen.findByText('Aprobado', { selector: 'span' })).toBeInTheDocument()
+})
+
+it('does not offer to generate a month without data', async () => {
+  renderApp('/reporte/2020-01')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Ese mes no tiene un reporte.')
+  expect(screen.queryByRole('button', { name: 'Generar reporte' })).not.toBeInTheDocument()
+})

@@ -18,3 +18,9 @@ it('changes to an earlier month', async () => {
   expect(await screen.findByRole('heading', { name: 'Octubre 2026' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Ver reporte' })).toBeInTheDocument()
 })
+
+it('offers to generate the report of a month that has none', async () => {
+  const { user } = renderApp('/')
+  await user.selectOptions(await screen.findByLabelText('Periodo'), '2026-09')
+  expect(await screen.findByRole('link', { name: 'Generar reporte' })).toHaveAttribute('href', '/reporte/2026-09')
+})

@@ -17,4 +17,5 @@ function useReportMutation<T>(fn: (period: string, input: T) => Promise<api.Repo
 
 export const useUpdateText = (period: string) => useReportMutation(api.updateText, period)
 export const useApprove = (period: string) => useReportMutation((p) => api.approveReport(p), period)
+export const useGenerate = (period: string) => useReportMutation((p) => api.generateReport(p), period)
 export const useRegenerate = (period: string) => useReportMutation((p) => api.regenerateReport(p), period)

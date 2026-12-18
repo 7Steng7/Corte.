@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { usePeriods } from '@/features/overview/queries'
 import { FirstUpload } from '@/features/sources/FirstUpload'
 import { dateOnly, dateTime, formatDelta, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
+import { ApiError } from '@/shared/api/client'
 import { Button } from '@/shared/ui/Button'
 import { DeltaText } from '@/shared/ui/charts'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
@@ -11,7 +12,7 @@ import { Card, cellClass, Loading, PageHeader, Pill, tableClass, theadClass } fr
 import { inputClass } from '@/shared/ui/TextField'
 import type { Figure, Report } from './api'
 import { splitFigures } from './figures'
-import { useApprove, useRegenerate, useReport, useUpdateText } from './queries'
+import { useApprove, useGenerate, useRegenerate, useReport, useUpdateText } from './queries'
 
 function Paragraph({ text, figures }: { text: string; figures: Figure[] }) {
   return (
@@ -71,6 +72,25 @@ function Editor({ report, onDone }: { report: Report; onDone: () => void }) {
   )
 }
 
+/** A month with data whose report has not been generated, by hand or by the schedule. */
+function MissingReport({ period }: { period: string }) {
+  const generate = useGenerate(period)
+  return (
+    <div className="space-y-5">
+      <PageHeader title={`Reporte de ${periodLabel(period).toLowerCase()}`} />
+      <Card title="Este mes todavía no tiene reporte">
+        <p className="max-w-prose text-sm leading-relaxed text-muted">
+          Corte calcula las métricas, redacta el análisis y verifica cada cifra. Queda como borrador para que lo revises.
+        </p>
+        <Button className="my-4" disabled={generate.isPending} onClick={() => generate.mutate(undefined)}>
+          {generate.isPending ? 'Generando…' : 'Generar reporte'}
+        </Button>
+        {generate.isError && <ErrorNotice error={generate.error} />}
+      </Card>
+    </div>
+  )
+}
+
 export function ReportPage() {
   const params = useParams()
   const periods = usePeriods()
@@ -85,6 +105,9 @@ export function ReportPage() {
   if (periods.isError) return <ErrorNotice error={periods.error} onRetry={() => void periods.refetch()} />
   if (periods.data?.length === 0) return <FirstUpload title="Reporte" />
   if (!period || report.isPending) return <Loading />
+  if (report.error instanceof ApiError && report.error.status === 404 && periods.data?.includes(period)) {
+    return <MissingReport key={period} period={period} />
+  }
   if (report.isError) return <ErrorNotice error={report.error} onRetry={() => void report.refetch()} />
 
   const r = report.data

@@ -5,6 +5,7 @@ import type { BankQuestion } from '@/features/questions/api'
 import type { Report } from '@/features/reports/api'
 import type { Settings } from '@/features/settings/api'
 import type { Source } from '@/features/sources/api'
+import { formatDelta, formatValue, periodLabel } from '@/shared/lib/format'
 
 // A fictitious operations company. Every number here is sample data.
 
@@ -35,7 +36,7 @@ const HISTORY: Record<string, number[]> = {
 }
 
 export function snapshots(period: string): MetricSnapshot[] {
-  const shift = period === '2026-10' ? 1 : 0
+  const shift = 11 - Number(period.slice(5))
   return metrics.map((m) => {
     const full = HISTORY[m.id]!
     const history = full.slice(0, full.length - shift)
@@ -64,14 +65,17 @@ export const CHANNELS = [
   { label: 'Comercio electrónico', rows: 1380, on_time: 87.2, days: 2.9, cost: 21400 },
 ]
 
+const dataAsOf = (period: string) => (period === '2026-10' ? '2026-10-31T23:59:00-05:00' : `${period}-30T23:59:00-05:00`)
+
 export function overview(period: string): Overview {
   const nov = period === '2026-11'
+  const report = state.reports[period]
   return {
     period,
-    data_as_of: nov ? '2026-11-30T23:59:00-05:00' : '2026-10-31T23:59:00-05:00',
-    report: nov
-      ? { status: state.report.status, generated_at: state.report.generated_at, trigger: state.report.trigger, observations: state.report.observations.length, verified: state.report.figures.filter((f) => f.matches).length }
-      : { status: 'approved', generated_at: '2026-11-04T06:00:00-05:00', trigger: 'schedule', observations: 0, verified: 12 },
+    data_as_of: dataAsOf(period),
+    report: report
+      ? { status: report.status, generated_at: report.generated_at, trigger: report.trigger, observations: report.observations.length, verified: report.figures.filter((f) => f.matches).length }
+      : null,
     next_run_at: state.settings.schedule.enabled ? state.settings.schedule.next_run_at : null,
     metrics: snapshots(period),
     highlight: { metric_id: 'm2', title: 'Entregas a tiempo por región', target: 95, format: 'percent', better: 'higher', rows: REGIONS.map((r) => ({ label: r.label, value: nov ? r.on_time : Math.min(97, r.on_time + 1.8) })) },
@@ -93,22 +97,59 @@ export const NOVEMBER_TEXT = {
 /** Numbers the November calculation supports, written as the analysis writes them. */
 export const NOVEMBER_FACTS = ['12.480', '6,2 %', '91,4 %', '3,6', '95 %', '2,6 días', '84,0 %', '21', '37', '92,6 %', '94,8 %', '3,8 %']
 
+/** Text for the months without a written analysis: only what the calculation says. */
+function plainText(period: string) {
+  const [orders, onTime, days, stockouts] = snapshots(period) as [MetricSnapshot, MetricSnapshot, MetricSnapshot, MetricSnapshot]
+  const value = (m: MetricSnapshot) => formatValue(m.value, m.format)
+  const change = (m: MetricSnapshot) => formatDelta(m.value, m.previous, m.format, m.delta_kind, m.better).text
+  const month = periodLabel(period).split(' ')[0]!
+  return {
+    summary: [
+      `${month} cerró con ${value(orders)} pedidos despachados (${change(orders)} frente al mes anterior). Las entregas a tiempo quedaron en ${value(onTime)} y el tiempo promedio de entrega en ${value(days)}.`,
+    ],
+    explanations: [`Hubo ${value(stockouts)} quiebres de stock en el mes, ${change(stockouts)} frente al anterior.`],
+  }
+}
+
+const textOf = (period: string) => (period === '2026-11' ? NOVEMBER_TEXT : plainText(period))
+
 const NUMBER = /\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:%|días))?/g
 
-export function checkFigures(paragraphs: string[]) {
+function numbersIn(paragraphs: string[]) {
   const seen = new Set<string>()
   for (const text of paragraphs) for (const match of text.matchAll(NUMBER)) seen.add(match[0].replace(/\s+$/, ''))
-  return [...seen].map((text) => {
-    const matches = NOVEMBER_FACTS.includes(text)
-    return { text, matches, expected: matches ? null : 'No aparece en el cálculo de noviembre' }
+  return [...seen]
+}
+
+export function checkFigures(period: string, paragraphs: string[]) {
+  const original = textOf(period)
+  const facts = period === '2026-11' ? NOVEMBER_FACTS : numbersIn([...original.summary, ...original.explanations])
+  return numbersIn(paragraphs).map((text) => {
+    const matches = facts.includes(text)
+    return { text, matches, expected: matches ? null : `No aparece en el cálculo de ${periodLabel(period).split(' ')[0]!.toLowerCase()}` }
   })
 }
+
+/** The draft as the fake AI writes it. */
+export function draftReport(period: string): Report {
+  if (period === '2026-11') return novemberReport()
+  const text = textOf(period)
+  return {
+    period, status: 'draft', trigger: 'manual', generated_at: new Date().toISOString(), approved_at: null, data_as_of: dataAsOf(period), ...text,
+    figures: checkFigures(period, [...text.summary, ...text.explanations]), observations: [], indicators: snapshots(period), pdf_url: null,
+  }
+}
+
+const reports = (): Record<string, Report> => ({
+  '2026-11': novemberReport(),
+  '2026-10': { ...draftReport('2026-10'), status: 'approved', trigger: 'schedule', generated_at: '2026-11-05T06:00:00-05:00', approved_at: '2026-11-05T10:20:00-05:00' },
+})
 
 export function novemberReport(): Report {
   return {
     period: '2026-11', status: 'draft', trigger: 'schedule', generated_at: '2026-12-03T06:00:00-05:00', approved_at: null,
     data_as_of: '2026-11-30T23:59:00-05:00', ...NOVEMBER_TEXT,
-    figures: checkFigures([...NOVEMBER_TEXT.summary, ...NOVEMBER_TEXT.explanations]),
+    figures: checkFigures('2026-11', [...NOVEMBER_TEXT.summary, ...NOVEMBER_TEXT.explanations]),
     observations: [
       'La causa de los quiebres no está en los datos: el texto la presenta como hipótesis. Confírmala antes de aprobar.',
       'El inventario de la bodega Cali llegó con 2 días de retraso; el cálculo usa el corte del 28 nov.',
@@ -165,12 +206,13 @@ const settings = (): Settings => ({
   usage: { month: '2026-12', cost_usd: 1.2, budget_usd: 10, analyses: 1, questions: 46, suggestions: 12 },
 })
 
-const periods = () => ['2026-11', '2026-10']
+// September has data but no report, to show how one is generated by hand.
+const periods = () => ['2026-11', '2026-10', '2026-09']
 
 /** Mutable state of the fake API; reset between tests. */
 export const state = {
   periods: periods(),
-  report: novemberReport(),
+  reports: reports(),
   metrics: structuredClone(metrics),
   sources: sources(),
   questions: questions(),
@@ -180,7 +222,7 @@ export const state = {
 
 export function resetState() {
   state.periods = periods()
-  state.report = novemberReport()
+  state.reports = reports()
   state.metrics = structuredClone(metrics)
   state.sources = sources()
   state.questions = questions()

@@ -32,5 +32,7 @@ export const updateText = (period: string, text: { summary: string[]; explanatio
   request<Report>(`/reports/${period}`, { method: 'PATCH', body: text })
 /** 409 when a figure does not match the data. */
 export const approveReport = (period: string) => request<Report>(`/reports/${period}/approve`, { method: 'POST' })
+/** Creates the report of a month that has data but no report yet; 409 when it already has one. */
+export const generateReport = (period: string) => request<Report>(`/reports/${period}`, { method: 'POST' })
 /** Replaces a draft; an approved report is never replaced (409). */
 export const regenerateReport = (period: string) => request<Report>(`/reports/${period}/regenerate`, { method: 'POST' })

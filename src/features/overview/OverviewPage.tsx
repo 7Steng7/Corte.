@@ -81,6 +81,18 @@ export function OverviewPage() {
         </section>
       )}
 
+      {!report && (
+        <section aria-label="Estado del reporte" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-banner p-4 md:px-6 md:py-5">
+          <div>
+            <h2 className="text-base font-semibold md:text-lg">Este mes todavía no tiene reporte</h2>
+            {data.next_run_at && <p className="mt-0.5 text-sm text-muted">Próximo automático: {dateOnly(data.next_run_at)}</p>}
+          </div>
+          <Link to={`/reporte/${period}`} className="flex min-h-11 w-full items-center justify-center rounded-lg bg-ink px-4 text-sm font-semibold text-canvas hover:bg-white sm:w-auto">
+            Generar reporte
+          </Link>
+        </section>
+      )}
+
       <section aria-label="Métricas del mes" className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3.5">
         {data.metrics.map((m) => (
           <MetricCard key={m.id} metric={m} />

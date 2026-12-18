@@ -3,7 +3,7 @@ import type { MetricDefinition, Preview } from '@/features/metrics/api'
 import type { Answer } from '@/features/questions/api'
 import type { SettingsPatch } from '@/features/settings/api'
 import type { Source } from '@/features/sources/api'
-import { CHANNELS, checkFigures, DEMO_EMAIL, DEMO_PASSWORD, novemberReport, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
+import { CHANNELS, checkFigures, DEMO_EMAIL, DEMO_PASSWORD, draftReport, overview, REGIONS, resetState, session, state, WAREHOUSES } from './data'
 
 const api = (path: string) => `*/api/v1${path}`
 
@@ -136,30 +136,46 @@ export const handlers = [
 
   http.get(api('/reports/:period'), ({ params }) => {
     if (!state.loggedIn) return unauthorized()
-    if (params.period !== '2026-11') return problem(404, 'Not Found', 'Ese mes no tiene un reporte en borrador.')
-    return HttpResponse.json(state.report)
+    const report = state.reports[String(params.period)]
+    return report ? HttpResponse.json(report) : noReport()
   }),
-  http.patch(api('/reports/:period'), async ({ request }) => {
+  http.post(api('/reports/:period'), async ({ params }) => {
     if (!state.loggedIn) return unauthorized()
-    if (state.report.status === 'approved') return problem(409, 'Conflict', 'El reporte ya está aprobado y no se puede editar.')
+    const period = String(params.period)
+    if (!state.periods.includes(period)) return problem(404, 'Not Found', 'No hay datos para ese mes.')
+    if (state.reports[period]) return problem(409, 'Conflict', 'Este mes ya tiene un reporte.')
+    await delay(400)
+    return HttpResponse.json(writeReport(period), { status: 201 })
+  }),
+  http.patch(api('/reports/:period'), async ({ params, request }) => {
+    if (!state.loggedIn) return unauthorized()
+    const period = String(params.period)
+    const report = state.reports[period]
+    if (!report) return noReport()
+    if (report.status === 'approved') return problem(409, 'Conflict', 'El reporte ya está aprobado y no se puede editar.')
     const body = (await request.json()) as { summary: string[]; explanations: string[] }
-    state.report = { ...state.report, summary: body.summary, explanations: body.explanations, figures: checkFigures([...body.summary, ...body.explanations]) }
-    return HttpResponse.json(state.report)
+    state.reports[period] = { ...report, summary: body.summary, explanations: body.explanations, figures: checkFigures(period, [...body.summary, ...body.explanations]) }
+    return HttpResponse.json(state.reports[period])
   }),
-  http.post(api('/reports/:period/approve'), async () => {
+  http.post(api('/reports/:period/approve'), async ({ params }) => {
     if (!state.loggedIn) return unauthorized()
-    const wrong = state.report.figures.filter((f) => !f.matches)
+    const period = String(params.period)
+    const report = state.reports[period]
+    if (!report) return noReport()
+    const wrong = report.figures.filter((f) => !f.matches)
     if (wrong.length) return problem(409, 'Conflict', `Hay cifras que no coinciden con los datos: ${wrong.map((f) => f.text).join(', ')}. Corrígelas antes de aprobar.`)
     await delay(300)
-    state.report = { ...state.report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: '/reportes/2026-11.pdf' }
-    return HttpResponse.json(state.report)
+    state.reports[period] = { ...report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: `/reportes/${period}.pdf` }
+    return HttpResponse.json(state.reports[period])
   }),
-  http.post(api('/reports/:period/regenerate'), async () => {
+  http.post(api('/reports/:period/regenerate'), async ({ params }) => {
     if (!state.loggedIn) return unauthorized()
-    if (state.report.status === 'approved') return problem(409, 'Conflict', 'Este mes ya tiene un reporte aprobado; no se reemplaza.')
+    const period = String(params.period)
+    const report = state.reports[period]
+    if (!report) return noReport()
+    if (report.status === 'approved') return problem(409, 'Conflict', 'Este mes ya tiene un reporte aprobado; no se reemplaza.')
     await delay(400)
-    resetReport()
-    return HttpResponse.json(state.report)
+    return HttpResponse.json(writeReport(period))
   }),
 
   http.get(api('/metrics'), () => (state.loggedIn ? HttpResponse.json(state.metrics) : unauthorized())),
@@ -252,6 +268,10 @@ export const handlers = [
   }),
 ]
 
-function resetReport() {
-  state.report = { ...novemberReport(), trigger: 'manual', generated_at: new Date().toISOString() }
+const noReport = () => problem(404, 'Not Found', 'Ese mes no tiene un reporte.')
+
+function writeReport(period: string) {
+  const report = { ...draftReport(period), trigger: 'manual' as const, generated_at: new Date().toISOString() }
+  state.reports[period] = report
+  return report
 }
