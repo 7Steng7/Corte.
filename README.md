@@ -38,6 +38,18 @@ Se le pregunta a los datos como en una reunión. Las respuestas salen de las mé
   <img src="docs/mockups/movil-06-preguntas.png" alt="Preguntas en el celular" width="240">
 </p>
 
+## Ver la demo
+
+Funciona en el navegador con datos de ejemplo, sin backend. Requiere Node 22.12 o superior.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+La variable `VITE_DEMO` elige la versión: `true` abre la demo y `false` conecta el panel con la API.
+
 ## Tecnología
 
 Este repositorio es el panel web: React · TypeScript · Tailwind CSS. El backend (FastAPI · DuckDB · MongoDB Atlas · Claude) vive en su propio repositorio.
