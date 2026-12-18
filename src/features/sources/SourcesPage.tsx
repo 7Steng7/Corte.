@@ -82,7 +82,7 @@ export function SourcesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Los datos se guardan 25 meses para comparar año contra año"
+        eyebrow="Los archivos con los que Corte calcula cada mes"
         title="Fuentes de datos"
         actions={
           <>

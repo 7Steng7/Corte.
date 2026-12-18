@@ -7,6 +7,7 @@ it('previews a metric as it is defined', async () => {
   const preview = await screen.findByRole('complementary', { name: 'Vista previa' })
   expect(await screen.findByText('91,4 %', { selector: 'p' })).toBeInTheDocument()
   expect(preview).toHaveTextContent('Caribe')
+  expect(preview).toHaveTextContent('Vista previa · noviembre 2026')
 })
 
 it('marks the field the API rejects', async () => {

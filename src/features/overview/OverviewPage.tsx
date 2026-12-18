@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { dateOnly, dateTime, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
+import { useQuestions } from '@/features/questions/queries'
 import { FirstUpload } from '@/features/sources/FirstUpload'
 import { BarList } from '@/shared/ui/charts'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
@@ -10,13 +11,15 @@ import { inputClass } from '@/shared/ui/TextField'
 import { MetricCard } from './MetricCard'
 import { useOverview, usePeriods } from './queries'
 
-const SUGGESTIONS = ['¿Cómo vamos frente a la meta?', '¿Cuántos pedidos despachamos este mes?']
+/** Percentages sit close together, so their scale is cut; it starts lower when a value needs it. */
+const scaleStart = (values: number[]) => Math.max(0, Math.min(70, Math.floor(Math.min(...values) / 10) * 10))
 
 export function OverviewPage() {
   const periods = usePeriods()
   const [picked, setPicked] = useState<string>()
   const period = picked ?? periods.data?.[0]
   const overview = useOverview(period)
+  const questions = useQuestions()
   const navigate = useNavigate()
 
   const ask = (text: string) => navigate(`/preguntas?q=${encodeURIComponent(text)}`)
@@ -34,11 +37,13 @@ export function OverviewPage() {
   const data = overview.data
   const report = data.report
   const highlight = data.highlight
+  const from = highlight?.format === 'percent' ? scaleStart(highlight.rows.map((r) => r.value)) : 0
+  const suggestions = questions.data?.filter((q) => q.status === 'approved').slice(0, 2) ?? []
 
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow={`Datos al ${dateOnly(data.data_as_of)} · datos de ejemplo`}
+        eyebrow={`Datos al ${dateOnly(data.data_as_of)}`}
         title={periodLabel(period)}
         actions={
           <label className="flex items-center gap-2 text-sm">
@@ -101,14 +106,14 @@ export function OverviewPage() {
 
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[3fr_2fr]">
         {highlight && (
-          <Card title={highlight.title} actions={<span className="text-xs text-muted">Línea = meta · escala desde 70 %</span>}>
+          <Card title={highlight.title} actions={<span className="text-xs text-muted">{[highlight.target !== null && 'Línea = meta', from > 0 && `escala desde ${from} %`].filter(Boolean).join(' · ')}</span>}>
             <BarList
               rows={highlight.rows}
               format={(v) => formatValue(v, highlight.format)}
               highlight={(r) => !meetsTarget(r.value, highlight.target, highlight.better) && r.value === Math.min(...highlight.rows.map((x) => x.value))}
               target={highlight.target}
-              from={70}
-              to={100}
+              from={from}
+              to={highlight.format === 'percent' ? 100 : undefined}
             />
           </Card>
         )}
@@ -117,15 +122,15 @@ export function OverviewPage() {
             <label htmlFor="overview-ask" className="sr-only">
               Pregunta
             </label>
-            <input id="overview-ask" name="q" placeholder="¿Qué región tuvo más quiebres de stock?" className={inputClass} />
+            <input id="overview-ask" name="q" placeholder="Escribe tu pregunta como la dirías" className={inputClass} />
             <button type="submit" aria-label="Preguntar" className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent">
               <QuestionsIcon />
             </button>
           </form>
           <div className="mt-3 flex flex-wrap gap-2">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => ask(s)} className="rounded-full bg-accent-soft px-3 py-1.5 text-sm text-accent-text">
-                {s}
+            {suggestions.map((q) => (
+              <button key={q.id} type="button" onClick={() => ask(q.text)} className="rounded-full bg-accent-soft px-3 py-1.5 text-sm text-accent-text">
+                {q.text}
               </button>
             ))}
           </div>

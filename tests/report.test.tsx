@@ -38,6 +38,7 @@ it('generates the report of a month that has none', async () => {
   await user.click(await screen.findByRole('button', { name: 'Generar reporte' }))
   expect(await screen.findByText('Borrador', { selector: 'span' })).toBeInTheDocument()
   expect(screen.getByRole('article', { name: 'Documento del reporte' })).toHaveTextContent('Septiembre cerró con 11.600 pedidos')
+  expect(screen.getByRole('heading', { name: 'Operaciones Ejemplo SAS, septiembre 2026' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Aprobar y publicar' })).toBeEnabled()
 })
 

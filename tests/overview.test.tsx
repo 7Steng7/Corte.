@@ -9,6 +9,8 @@ it('shows the month, its metrics against the target and the report to review', a
   expect(onTime).toHaveTextContent('91,4 %')
   expect(onTime).toHaveTextContent('−1,8 pp')
   expect(onTime).toHaveTextContent('Bajo meta')
+  expect(await screen.findByRole('button', { name: '¿Cómo vamos frente a la meta?' })).toBeInTheDocument()
+  expect(screen.queryByText(/datos de ejemplo/)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Revisar reporte' })).toHaveAttribute('href', '/reporte/2026-11')
 })
 

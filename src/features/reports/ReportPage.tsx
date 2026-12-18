@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { useSession } from '@/features/auth/authContext'
 import { usePeriods } from '@/features/overview/queries'
 import { FirstUpload } from '@/features/sources/FirstUpload'
 import { dateOnly, dateTime, formatDelta, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
@@ -93,6 +94,7 @@ function MissingReport({ period }: { period: string }) {
 
 export function ReportPage() {
   const params = useParams()
+  const { company } = useSession()
   const periods = usePeriods()
   const period = params.period ?? periods.data?.[0]
   const report = useReport(period)
@@ -126,7 +128,7 @@ export function ReportPage() {
           <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink pb-4">
             <div>
               <p className="text-xs font-semibold tracking-widest text-muted uppercase">Reporte mensual</p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">Operaciones, {periodLabel(period).toLowerCase()}</h2>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">{company.name}, {periodLabel(period).toLowerCase()}</h2>
             </div>
             <p className="text-xs leading-relaxed text-muted md:text-right">
               Datos al {dateOnly(r.data_as_of)}

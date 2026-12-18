@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fieldErrors } from '@/shared/api/errorMessage'
 import { useSources } from '@/features/sources/queries'
-import { formatValue, type MetricFormat } from '@/shared/lib/format'
+import { formatValue, periodLabel, type MetricFormat } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
 import { BarList } from '@/shared/ui/charts'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
@@ -218,7 +218,7 @@ function Editor({ metric, onSaved }: { metric: Metric | null; onSaved: (m: Metri
       </form>
 
       <aside aria-label="Vista previa" className="space-y-3 rounded-xl border border-line bg-surface p-4 md:p-5">
-        <p className="text-sm text-muted">Vista previa · noviembre 2026</p>
+        <p className="text-sm text-muted">{preview.data ? `Vista previa · ${periodLabel(preview.data.period).toLowerCase()}` : 'Vista previa'}</p>
         {preview.isError && <ErrorNotice error={preview.error} />}
         {preview.data ? (
           <>
