@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useAuth, useSession } from '@/features/auth/authContext'
+import { useSession } from '@/features/auth/authContext'
+import { LogoutButton } from '@/features/auth/LogoutButton'
 import { dateTime, formatValue } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/Button'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
@@ -22,7 +23,6 @@ export function SettingsPage() {
   const settings = useSettings()
   const update = useUpdateSettings()
   const rotate = useRotateBiLink()
-  const { logout } = useAuth()
   const { user, company } = useSession()
   const [copied, setCopied] = useState(false)
   const [confirmRotate, setConfirmRotate] = useState(false)
@@ -148,7 +148,7 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
-      <Button variant="subtle" onClick={() => void logout()}>Cerrar sesión</Button>
+      <LogoutButton />
     </div>
   )
 }

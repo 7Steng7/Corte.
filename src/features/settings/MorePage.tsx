@@ -1,13 +1,12 @@
 import { Link } from 'react-router'
-import { useAuth, useSession } from '@/features/auth/authContext'
-import { Button } from '@/shared/ui/Button'
+import { useSession } from '@/features/auth/authContext'
+import { LogoutButton } from '@/features/auth/LogoutButton'
 import { SettingsIcon, SourcesIcon } from '@/shared/ui/icons'
 import { PageHeader } from '@/shared/ui/Page'
 
 /** On the phone, the screens that do not fit in the bottom bar. */
 export function MorePage() {
   const { company, user } = useSession()
-  const { logout } = useAuth()
   const items = [
     { to: '/fuentes', label: 'Fuentes de datos', icon: SourcesIcon },
     { to: '/ajustes', label: 'Ajustes: programación, BI y datos', icon: SettingsIcon },
@@ -24,7 +23,7 @@ export function MorePage() {
         ))}
       </nav>
       <p className="text-sm text-muted">{user.email}</p>
-      <Button variant="subtle" onClick={() => void logout()}>Cerrar sesión</Button>
+      <LogoutButton />
     </div>
   )
 }
