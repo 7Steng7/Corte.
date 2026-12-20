@@ -73,7 +73,7 @@ export function OverviewPage() {
               </h2>
               <p className="mt-0.5 text-sm text-muted">
                 {report.trigger === 'schedule' ? 'Generado automáticamente' : 'Generado a mano'} el {dateTime(report.generated_at)}
-                {report.status === 'draft' && ` · ${report.observations} observaciones de la IA`} · {report.verified} cifras verificadas
+                {report.status === 'draft' && ` · ${report.observations} ${report.observations === 1 ? 'observación' : 'observaciones'}`} · {report.verified} cifras verificadas
               </p>
             </div>
           </div>
@@ -96,6 +96,17 @@ export function OverviewPage() {
             Generar reporte
           </Link>
         </section>
+      )}
+
+      {data.metrics.length === 0 && (
+        <Card title="Crea tu primera métrica">
+          <p className="max-w-prose text-sm leading-relaxed text-muted">
+            Los datos del mes ya están. Falta decir qué quieres medir: con eso Corte calcula los indicadores y puede generar el reporte.
+          </p>
+          <Link to="/metricas" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent">
+            Crear métrica
+          </Link>
+        </Card>
       )}
 
       <section aria-label="Métricas del mes" className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3.5">

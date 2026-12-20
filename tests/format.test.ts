@@ -19,7 +19,19 @@ describe('formatDelta', () => {
   })
   it('reads "lower is better" metrics', () => {
     expect(formatDelta(37, 22, 'integer', 'absolute', 'lower')).toEqual({ text: '+15', direction: 'up', good: false })
-    expect(formatDelta(2.3, 2.6, 'days', 'absolute', 'lower').good).toBe(true)
+    expect(formatDelta(2.3, 2.6, 'days', 'absolute', 'lower')?.good).toBe(true)
+  })
+})
+
+describe('without data', () => {
+  it('shows a dash and no change', () => {
+    expect(formatValue(null, 'percent')).toBe('—')
+    expect(formatDelta(5, null, 'integer', 'relative', 'higher')).toBeNull()
+    expect(formatDelta(null, 5, 'integer', 'relative', 'higher')).toBeNull()
+    expect(meetsTarget(null, 95, 'higher')).toBe(true)
+  })
+  it('does not divide by a previous month in zero', () => {
+    expect(formatDelta(5, 0, 'integer', 'relative', 'higher')?.text).toBe('+5')
   })
 })
 

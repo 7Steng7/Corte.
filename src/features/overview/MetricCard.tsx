@@ -21,8 +21,14 @@ export function MetricCard({ metric, compact = false }: { metric: MetricSnapshot
         )}
       </div>
       <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-        <DeltaText delta={delta} />
-        {!compact && <span className="hidden md:inline">vs. mes anterior</span>}
+        {delta ? (
+          <>
+            <DeltaText delta={delta} />
+            {!compact && <span className="hidden md:inline">vs. mes anterior</span>}
+          </>
+        ) : (
+          <span>{metric.value === null ? 'Sin datos este mes' : 'Sin mes anterior'}</span>
+        )}
         {!compact && metric.target !== null && <span className="hidden md:inline">· Meta {formatValue(metric.target, metric.format)}</span>}
       </p>
     </article>

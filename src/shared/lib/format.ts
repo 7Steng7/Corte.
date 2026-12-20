@@ -6,7 +6,9 @@ export type DeltaKind = 'relative' | 'absolute'
 const number = (value: number, digits: number) =>
   new Intl.NumberFormat('es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 
-export function formatValue(value: number, format: MetricFormat): string {
+/** A month can have no data for a metric: that is a dash, never a zero. */
+export function formatValue(value: number | null, format: MetricFormat): string {
+  if (value === null) return '—'
   switch (format) {
     case 'integer':
       return number(value, 0)
@@ -28,20 +30,22 @@ export interface Delta {
   good: boolean
 }
 
-/** Change against the previous period, as the mockups write it: +6,2 %, −1,8 pp, +15. */
+/** Change against the previous period: +6,2 %, −1,8 pp, +15. Null when there is nothing to compare. */
 export function formatDelta(
-  value: number,
-  previous: number,
+  value: number | null,
+  previous: number | null,
   format: MetricFormat,
   kind: DeltaKind,
   better: 'higher' | 'lower',
-): Delta {
+): Delta | null {
+  if (value === null || previous === null) return null
   const diff = value - previous
   const direction = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat'
   const sign = diff > 0 ? '+' : diff < 0 ? '−' : ''
   let text: string
   if (format === 'percent') text = `${sign}${number(Math.abs(diff), 1)} pp`
-  else if (kind === 'relative') text = `${sign}${number(Math.abs((diff / previous) * 100), 1)} %`
+  // Nothing is a share of zero, so that change is written in units.
+  else if (kind === 'relative' && previous !== 0) text = `${sign}${number(Math.abs((diff / previous) * 100), 1)} %`
   else if (format === 'days') text = `${sign}${number(Math.abs(diff), 1)} días`
   else if (format === 'integer') text = `${sign}${number(Math.abs(diff), 0)}`
   else text = `${sign}${number(Math.abs(diff), 1)}`
@@ -50,8 +54,8 @@ export function formatDelta(
 }
 
 /** True when the value meets the target, reading the target the way the metric says. */
-export function meetsTarget(value: number, target: number | null, better: 'higher' | 'lower'): boolean {
-  if (target === null) return true
+export function meetsTarget(value: number | null, target: number | null, better: 'higher' | 'lower'): boolean {
+  if (value === null || target === null) return true
   return better === 'higher' ? value >= target : value <= target
 }
 

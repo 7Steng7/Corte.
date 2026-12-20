@@ -1,6 +1,7 @@
 import type { Delta } from '@/shared/lib/format'
 
-export function DeltaText({ delta }: { delta: Delta }) {
+export function DeltaText({ delta }: { delta: Delta | null }) {
+  if (!delta) return <span className="text-muted">—</span>
   const arrow = delta.direction === 'up' ? '▲' : delta.direction === 'down' ? '▼' : '='
   return (
     <span className={`num text-[13px] font-medium whitespace-nowrap ${delta.good ? 'text-good' : 'text-bad'}`}>
@@ -12,6 +13,7 @@ export function DeltaText({ delta }: { delta: Delta }) {
 
 /** A small line of the last months. Decorative: the numbers are written next to it. */
 export function Sparkline({ values, alert = false }: { values: number[]; alert?: boolean }) {
+  if (values.length < 2) return null
   const width = 120
   const height = 32
   const min = Math.min(...values)

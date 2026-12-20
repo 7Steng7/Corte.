@@ -100,7 +100,7 @@ export const NOVEMBER_FACTS = ['12.480', '6,2 %', '91,4 %', '3,6', '95 %', '2,6 
 function plainText(period: string) {
   const [orders, onTime, days, stockouts] = snapshots(period) as [MetricSnapshot, MetricSnapshot, MetricSnapshot, MetricSnapshot]
   const value = (m: MetricSnapshot) => formatValue(m.value, m.format)
-  const change = (m: MetricSnapshot) => formatDelta(m.value, m.previous, m.format, m.delta_kind, m.better).text
+  const change = (m: MetricSnapshot) => formatDelta(m.value, m.previous, m.format, m.delta_kind, m.better)!.text
   const month = periodLabel(period).split(' ')[0]!
   return {
     summary: [

@@ -8,10 +8,11 @@ export interface MetricSnapshot {
   format: MetricFormat
   delta_kind: DeltaKind
   better: 'higher' | 'lower'
-  value: number
-  previous: number
+  /** Null when the month has no data for the metric. */
+  value: number | null
+  previous: number | null
   target: number | null
-  /** Last 12 months, oldest first; the last one is this period. */
+  /** Up to 12 months with data, oldest first; the last one is this period. */
   history: number[]
 }
 

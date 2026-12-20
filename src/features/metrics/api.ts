@@ -34,12 +34,12 @@ export interface Metric extends MetricDefinition {
 export interface BreakdownRow {
   label: string
   rows: number
-  value: number
+  value: number | null
 }
 
 export interface Preview {
   period: string
-  value: number
+  value: number | null
   previous: number | null
   rows: number
   breakdown: BreakdownRow[]

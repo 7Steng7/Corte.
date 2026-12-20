@@ -228,7 +228,7 @@ function Editor({ metric, onSaved }: { metric: Metric | null; onSaved: (m: Metri
             )}
             {preview.data.breakdown.length > 0 && (
               <BarList
-                rows={preview.data.breakdown}
+                rows={preview.data.breakdown.flatMap((b) => (b.value === null ? [] : [{ label: b.label, value: b.value }]))}
                 format={(v) => formatValue(v, def.format)}
                 // A target for the whole month does not apply to each group of a count or a sum.
                 target={def.operation === 'percent' || def.operation === 'avg' ? def.target : null}
