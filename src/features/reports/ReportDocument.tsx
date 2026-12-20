@@ -32,7 +32,7 @@ function TargetCell({ metric: m }: { metric: MetricSnapshot }) {
   if (m.value === null || m.target === null) {
     return <td className={`${cellClass} text-xs text-muted`}>{m.value === null ? 'Sin datos' : '—'}</td>
   }
-  const ok = meetsTarget(m.value, m.target, m.better)
+  const ok = meetsTarget(m.value, m.target, m.better, m.format)
   return <td className={`${cellClass} text-xs font-semibold ${ok ? 'text-good' : 'text-warn-text'}`}>{ok ? 'Cumple' : 'No cumple'}</td>
 }
 

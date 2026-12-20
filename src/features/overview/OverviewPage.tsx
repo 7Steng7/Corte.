@@ -121,7 +121,7 @@ export function OverviewPage() {
             <BarList
               rows={highlight.rows}
               format={(v) => formatValue(v, highlight.format)}
-              highlight={(r) => !meetsTarget(r.value, highlight.target, highlight.better) && r.value === Math.min(...highlight.rows.map((x) => x.value))}
+              highlight={(r) => !meetsTarget(r.value, highlight.target, highlight.better, highlight.format) && r.value === Math.min(...highlight.rows.map((x) => x.value))}
               target={highlight.target}
               from={from}
               to={highlight.format === 'percent' ? 100 : undefined}

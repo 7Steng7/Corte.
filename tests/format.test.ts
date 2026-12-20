@@ -23,12 +23,18 @@ describe('formatDelta', () => {
   })
 })
 
+it('calculates changes and targets from the numbers people see', () => {
+  expect(formatDelta(87.553, 91.345, 'percent', 'absolute', 'higher')?.text).toBe('−3,7 pp')
+  expect(formatDelta(3.04, 2.96, 'days', 'absolute', 'lower')?.direction).toBe('flat')
+  expect(meetsTarget(3.04, 3, 'lower', 'days')).toBe(true)
+})
+
 describe('without data', () => {
   it('shows a dash and no change', () => {
     expect(formatValue(null, 'percent')).toBe('—')
     expect(formatDelta(5, null, 'integer', 'relative', 'higher')).toBeNull()
     expect(formatDelta(null, 5, 'integer', 'relative', 'higher')).toBeNull()
-    expect(meetsTarget(null, 95, 'higher')).toBe(true)
+    expect(meetsTarget(null, 95, 'higher', 'percent')).toBe(true)
   })
   it('does not divide by a previous month in zero', () => {
     expect(formatDelta(5, 0, 'integer', 'relative', 'higher')?.text).toBe('+5')
@@ -37,9 +43,9 @@ describe('without data', () => {
 
 describe('meetsTarget', () => {
   it('compares in the direction the metric wants', () => {
-    expect(meetsTarget(91.4, 95, 'higher')).toBe(false)
-    expect(meetsTarget(20, 20, 'lower')).toBe(true)
-    expect(meetsTarget(5, null, 'lower')).toBe(true)
+    expect(meetsTarget(91.4, 95, 'higher', 'percent')).toBe(false)
+    expect(meetsTarget(20, 20, 'lower', 'integer')).toBe(true)
+    expect(meetsTarget(5, null, 'lower', 'integer')).toBe(true)
   })
 })
 
