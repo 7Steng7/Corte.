@@ -167,7 +167,7 @@ export const handlers = [
     const wrong = report.figures.filter((f) => !f.matches)
     if (wrong.length) return problem(409, 'Conflict', `Hay cifras que no coinciden con los datos: ${wrong.map((f) => f.text).join(', ')}. Corrígelas antes de aprobar.`)
     await delay(300)
-    state.reports[period] = { ...report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: reportPdf(report, session.company.name) }
+    state.reports[period] = { ...report, status: 'approved', approved_at: new Date().toISOString(), pdf_url: reportPdf(report, session.company.name), web_url: `/r/demo-${period}` }
     return HttpResponse.json(state.reports[period])
   }),
   http.post(api('/reports/:period/regenerate'), async ({ params }) => {
@@ -178,6 +178,15 @@ export const handlers = [
     if (report.status === 'approved') return problem(409, 'Conflict', 'Este mes ya tiene un reporte aprobado; no se reemplaza.')
     await delay(400)
     return HttpResponse.json(writeReport(period))
+  }),
+
+  http.get(api('/public/reports/:token'), ({ params }) => {
+    // A new tab starts the demo again, where the report may still be a draft: it is shown anyway.
+    const report = state.reports[String(params.token).replace(/^demo-/, '')]
+    if (!report) return problem(404, 'Not Found', 'Este enlace no existe o dejó de funcionar.')
+    const { period, data_as_of, generated_at, summary, explanations, indicators } = report
+    const company = session.company.name
+    return HttpResponse.json({ company, period, data_as_of, generated_at, summary, explanations, indicators, pdf_url: report.pdf_url ?? reportPdf(report, company) })
   }),
 
   http.get(api('/metrics'), () => (state.loggedIn ? HttpResponse.json(state.metrics) : unauthorized())),

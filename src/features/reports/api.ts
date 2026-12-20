@@ -1,4 +1,4 @@
-import { request } from '@/shared/api/client'
+import { authRequest, request } from '@/shared/api/client'
 import type { MetricSnapshot } from '@/features/overview/api'
 
 export type ReportStatus = 'draft' | 'approved'
@@ -24,6 +24,14 @@ export interface Report {
   observations: string[]
   indicators: MetricSnapshot[]
   pdf_url: string | null
+  /** Address in this panel that opens the approved report without a session. */
+  web_url: string | null
+}
+
+/** What anyone with the link of an approved report can see. */
+export interface PublicReport extends Pick<Report, 'period' | 'data_as_of' | 'generated_at' | 'summary' | 'explanations' | 'indicators'> {
+  company: string
+  pdf_url: string
 }
 
 export const getReport = (period: string) => request<Report>(`/reports/${period}`)
@@ -36,3 +44,4 @@ export const approveReport = (period: string) => request<Report>(`/reports/${per
 export const generateReport = (period: string) => request<Report>(`/reports/${period}`, { method: 'POST' })
 /** Replaces a draft; an approved report is never replaced (409). */
 export const regenerateReport = (period: string) => request<Report>(`/reports/${period}/regenerate`, { method: 'POST' })
+export const getPublicReport = (token: string) => authRequest<PublicReport>(`/public/reports/${encodeURIComponent(token)}`)

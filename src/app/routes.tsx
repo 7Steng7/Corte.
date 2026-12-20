@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { MetricsPage } from '@/features/metrics/MetricsPage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
 import { QuestionsPage } from '@/features/questions/QuestionsPage'
+import { PublicReportPage } from '@/features/reports/PublicReportPage'
 import { ReportPage } from '@/features/reports/ReportPage'
 import { MorePage } from '@/features/settings/MorePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      { path: '/r/:token', element: <PublicReportPage /> },
       {
         element: <RequireAuth />,
         children: [

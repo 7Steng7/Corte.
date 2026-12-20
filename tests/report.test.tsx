@@ -52,3 +52,23 @@ it('does not offer to generate a month without data', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Ese mes no tiene un reporte.')
   expect(screen.queryByRole('button', { name: 'Generar reporte' })).not.toBeInTheDocument()
 })
+
+it('copies the web link of an approved report', async () => {
+  const { user } = renderApp('/reporte/2026-10')
+  await user.click(await screen.findByRole('button', { name: 'Copiar enlace web' }))
+  expect(await screen.findByText(/Enlace copiado/)).toBeInTheDocument()
+  expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/r/demo-2026-10`)
+})
+
+it('opens the web link without a session, only to read', async () => {
+  renderApp('/r/demo-2026-10', { loggedIn: false })
+  expect(await screen.findByRole('heading', { name: 'Operaciones Ejemplo SAS, octubre 2026' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Descargar PDF' })).toHaveAttribute('download', 'reporte-2026-10.pdf')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(document.querySelector('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+})
+
+it('says when a web link does not exist', async () => {
+  renderApp('/r/otro', { loggedIn: false })
+  expect(await screen.findByRole('alert')).toHaveTextContent('Este enlace no existe o dejó de funcionar.')
+})

@@ -135,7 +135,7 @@ export function draftReport(period: string): Report {
   const text = textOf(period)
   return {
     period, status: 'draft', trigger: 'manual', generated_at: new Date().toISOString(), approved_at: null, data_as_of: dataAsOf(period), ...text,
-    figures: checkFigures(period, [...text.summary, ...text.explanations]), observations: [], indicators: snapshots(period), pdf_url: null,
+    figures: checkFigures(period, [...text.summary, ...text.explanations]), observations: [], indicators: snapshots(period), pdf_url: null, web_url: null,
   }
 }
 
@@ -143,7 +143,7 @@ const reports = (): Record<string, Report> => {
   const october = draftReport('2026-10')
   return {
     '2026-11': novemberReport(),
-    '2026-10': { ...october, status: 'approved', trigger: 'schedule', generated_at: '2026-11-05T06:00:00-05:00', approved_at: '2026-11-05T10:20:00-05:00', pdf_url: reportPdf(october, session.company.name) },
+    '2026-10': { ...october, status: 'approved', trigger: 'schedule', generated_at: '2026-11-05T06:00:00-05:00', approved_at: '2026-11-05T10:20:00-05:00', pdf_url: reportPdf(october, session.company.name), web_url: '/r/demo-2026-10' },
   }
 }
 
@@ -156,7 +156,7 @@ export function novemberReport(): Report {
       'La causa de los quiebres no está en los datos: el texto la presenta como hipótesis. Confírmala antes de aprobar.',
       'El inventario de la bodega Cali llegó con 2 días de retraso; el cálculo usa el corte del 28 nov.',
     ],
-    indicators: snapshots('2026-11'), pdf_url: null,
+    indicators: snapshots('2026-11'), pdf_url: null, web_url: null,
   }
 }
 

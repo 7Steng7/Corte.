@@ -3,37 +3,16 @@ import { useParams } from 'react-router'
 import { useSession } from '@/features/auth/authContext'
 import { usePeriods } from '@/features/overview/queries'
 import { FirstUpload } from '@/features/sources/FirstUpload'
-import { dateOnly, dateTime, formatDelta, formatValue, meetsTarget, periodLabel } from '@/shared/lib/format'
+import { dateTime, periodLabel } from '@/shared/lib/format'
 import { ApiError } from '@/shared/api/client'
 import { Button } from '@/shared/ui/Button'
-import { DeltaText } from '@/shared/ui/charts'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { CheckIcon } from '@/shared/ui/icons'
-import { Card, cellClass, Loading, PageHeader, Pill, tableClass, theadClass } from '@/shared/ui/Page'
+import { Card, Loading, PageHeader, Pill } from '@/shared/ui/Page'
 import { inputClass } from '@/shared/ui/TextField'
-import type { Figure, Report } from './api'
-import { splitFigures } from './figures'
+import type { Report } from './api'
 import { useApprove, useGenerate, useRegenerate, useReport, useUpdateText } from './queries'
-
-function Paragraph({ text, figures }: { text: string; figures: Figure[] }) {
-  return (
-    <>
-      {splitFigures(text, figures).map((piece, i) =>
-        'figure' in piece ? (
-          <mark
-            key={i}
-            title={piece.figure?.matches ? 'Coincide con los datos' : (piece.figure?.expected ?? 'No coincide con los datos')}
-            className={`num rounded px-1 text-[0.95em] whitespace-nowrap ${piece.figure?.matches === false ? 'bg-bad-soft text-bad ring-1 ring-bad' : 'bg-accent-soft text-ink'}`}
-          >
-            {piece.text}
-          </mark>
-        ) : (
-          <span key={i}>{piece.text}</span>
-        ),
-      )}
-    </>
-  )
-}
+import { ReportDocument } from './ReportDocument'
 
 function Editor({ report, onDone }: { report: Report; onDone: () => void }) {
   const [summary, setSummary] = useState(report.summary.join('\n\n'))
@@ -70,6 +49,28 @@ function Editor({ report, onDone }: { report: Report; onDone: () => void }) {
         </Button>
       </div>
     </form>
+  )
+}
+
+/** Copies the address that opens the approved report without a session. */
+function CopyLink({ path }: { path: string }) {
+  const [result, setResult] = useState<'copied' | 'blocked'>()
+  const url = new URL(path, window.location.origin).href
+  return (
+    <>
+      <Button
+        variant="subtle"
+        className="w-full"
+        onClick={() => void navigator.clipboard.writeText(url).then(() => setResult('copied')).catch(() => setResult('blocked'))}
+      >
+        Copiar enlace web
+      </Button>
+      <p role="status" className="text-xs leading-relaxed text-muted">
+        {result === 'copied' && 'Enlace copiado. '}
+        {/* The browser can refuse the copy: the address is shown to copy it by hand. */}
+        {result === 'blocked' ? <span className="break-all text-soft">{url}</span> : 'Cualquier persona con el enlace puede leer este reporte.'}
+      </p>
+    </>
   )
 }
 
@@ -124,76 +125,12 @@ export function ReportPage() {
         badge={draft ? <Pill>Borrador</Pill> : <Pill tone="good">Aprobado</Pill>}
       />
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <article aria-label="Documento del reporte" className="min-w-0 flex-1 space-y-6 rounded-md border border-line bg-surface px-5 py-6 shadow-xl shadow-black/30 md:px-14 md:py-12">
-          <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink pb-4">
-            <div>
-              <p className="text-xs font-semibold tracking-widest text-muted uppercase">Reporte mensual</p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">{company.name}, {periodLabel(period).toLowerCase()}</h2>
-            </div>
-            <p className="text-xs leading-relaxed text-muted md:text-right">
-              Datos al {dateOnly(r.data_as_of)}
-              <br />
-              Generado el {dateOnly(r.generated_at)}
-            </p>
-          </header>
-
-          {editing ? (
-            <Editor report={r} onDone={() => setEditing(false)} />
-          ) : (
-            <>
-              <section className="space-y-3">
-                <h3 className="text-lg font-semibold">Resumen ejecutivo</h3>
-                {r.summary.map((p, i) => (
-                  <p key={i} className="leading-[1.75] text-soft">
-                    <Paragraph text={p} figures={r.figures} />
-                  </p>
-                ))}
-              </section>
-              <section className="space-y-3">
-                <h3 className="text-lg font-semibold">Indicadores</h3>
-                <div className="overflow-x-auto rounded-lg border border-line">
-                  <table className={`${tableClass} min-w-[560px]`}>
-                    <thead className={theadClass}>
-                      <tr>
-                        <th scope="col" className={cellClass}>Métrica</th>
-                        <th scope="col" className={`${cellClass} text-right`}>Mes</th>
-                        <th scope="col" className={`${cellClass} text-right`}>Anterior</th>
-                        <th scope="col" className={`${cellClass} text-right`}>Variación</th>
-                        <th scope="col" className={`${cellClass} text-right`}>Meta</th>
-                        <th scope="col" className={cellClass}>Estado</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {r.indicators.map((m) => {
-                        const ok = meetsTarget(m.value, m.target, m.better)
-                        return (
-                          <tr key={m.id}>
-                            <th scope="row" className={`${cellClass} font-medium`}>{m.name}</th>
-                            <td className={`${cellClass} num text-right`}>{formatValue(m.value, m.format)}</td>
-                            <td className={`${cellClass} num text-right text-muted`}>{formatValue(m.previous, m.format)}</td>
-                            <td className={`${cellClass} text-right`}><DeltaText delta={formatDelta(m.value, m.previous, m.format, m.delta_kind, m.better)} /></td>
-                            <td className={`${cellClass} num text-right text-muted`}>{m.target === null ? '—' : formatValue(m.target, m.format)}</td>
-                            <td className={`${cellClass} text-xs font-semibold ${ok ? 'text-good' : 'text-warn-text'}`}>{ok ? 'Cumple' : 'Bajo meta'}</td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-              <section className="space-y-3">
-                <h3 className="text-lg font-semibold">Qué explica la variación</h3>
-                <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-soft">
-                  {r.explanations.map((p, i) => (
-                    <li key={i}>
-                      <Paragraph text={p} figures={r.figures} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </>
-          )}
-        </article>
+        <ReportDocument
+          report={r}
+          company={company.name}
+          figures={r.figures}
+          editor={editing ? <Editor report={r} onDone={() => setEditing(false)} /> : undefined}
+        />
 
         <aside aria-label="Revisión" className="w-full space-y-3.5 lg:w-[340px] lg:shrink-0">
           <Card title="Estado">
@@ -245,7 +182,7 @@ export function ReportPage() {
 
           {draft && r.observations.length > 0 && (
             <section className="space-y-2 rounded-xl border border-warn-line bg-warn-soft/60 p-4">
-              <h2 className="text-sm font-semibold text-warn-text">Observaciones de la IA · {r.observations.length}</h2>
+              <h2 className="text-sm font-semibold text-warn-text">Observaciones · {r.observations.length}</h2>
               {r.observations.map((o) => (
                 <p key={o} className="text-sm leading-relaxed text-soft">
                   {o}
@@ -285,11 +222,14 @@ export function ReportPage() {
               </p>
             </div>
           ) : (
-            r.pdf_url && (
-              <a href={r.pdf_url} download={`reporte-${r.period}.pdf`} className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent">
-                Descargar PDF
-              </a>
-            )
+            <div className="space-y-2">
+              {r.pdf_url && (
+                <a href={r.pdf_url} download={`reporte-${r.period}.pdf`} className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent">
+                  Descargar PDF
+                </a>
+              )}
+              {r.web_url && <CopyLink path={r.web_url} />}
+            </div>
           )}
         </aside>
       </div>
