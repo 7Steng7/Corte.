@@ -206,7 +206,7 @@ export const handlers = [
   http.get(api('/sources'), () => {
     if (!state.loggedIn) return unauthorized()
     const now = Date.now()
-    for (const s of state.sources) if (s.columns.length === 0 && now - Date.parse(s.updated_at) > 1_000) finishReading(s)
+    for (const s of state.sources) if (s.status === 'reading' && now - Date.parse(s.updated_at) > 1_000) finishReading(s)
     return HttpResponse.json(state.sources)
   }),
   http.post(api('/sources'), async ({ request }) => {
@@ -273,7 +273,7 @@ export const handlers = [
 export function addUpload(name: string): Source {
   const csv = /\.csv$/i.test(name)
   const source: Source = {
-    id: `s${state.sources.length + 1}`, name, kind: csv ? 'csv' : 'excel', detail: `${csv ? 'CSV' : 'Excel'} · columnas de ejemplo`,
+    id: `s${state.sources.length + 1}`, name, kind: csv ? 'csv' : 'excel', detail: `${csv ? 'CSV' : 'Excel'} · columnas de ejemplo`, status: 'reading', error: null,
     rows: 0, updated_at: new Date().toISOString(), warnings: 0, columns: [], quality: { read: 0, duplicates: 0, out_of_period: 0, missing_dimension: 0 },
   }
   state.sources.push(source)

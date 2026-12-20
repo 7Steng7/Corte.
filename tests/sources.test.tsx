@@ -30,3 +30,15 @@ it('shows the columns of an uploaded file when they are ready', async () => {
   expect(screen.getByLabelText('Uso de canal')).toHaveValue('dimension')
   expect(screen.getByRole('button', { name: 'Guardar uso de columnas' })).toBeDisabled()
 }, 10_000)
+
+it('says why a file could not be read, and stops waiting for it', async () => {
+  let requests = 0
+  const failed = { ...addUpload('ventas.csv'), status: 'failed' as const, error: 'La hoja está vacía.' }
+  server.use(http.get('*/api/v1/sources', () => { requests++; return HttpResponse.json([failed]) }))
+  renderApp('/fuentes')
+  expect(await screen.findByRole('alert')).toHaveTextContent('La hoja está vacía.')
+  expect(screen.getByRole('button', { name: /ventas.csv/ })).toHaveTextContent('No se pudo leer')
+  expect(screen.queryByText(/Estamos leyendo/)).not.toBeInTheDocument()
+  await new Promise((resolve) => setTimeout(resolve, 2_300))
+  expect(requests).toBe(1)
+})

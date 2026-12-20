@@ -161,7 +161,7 @@ export function novemberReport(): Report {
 }
 
 export const sources = (): Source[] => [
-  { id: 's1', name: 'pedidos.xlsx', kind: 'excel', detail: 'Excel · hoja Pedidos', rows: 12480, updated_at: '2026-12-02T09:14:00-05:00', warnings: 0,
+  { id: 's1', name: 'pedidos.xlsx', kind: 'excel', detail: 'Excel · hoja Pedidos', status: 'ready', error: null, rows: 12480, updated_at: '2026-12-02T09:14:00-05:00', warnings: 0,
     columns: [
       { name: 'id_pedido', type: 'text', sample: 'PD-104823', usage: 'id' },
       { name: 'fecha_despacho', type: 'date', sample: '2026-11-14', usage: 'period_date' },
@@ -173,7 +173,7 @@ export const sources = (): Source[] => [
       { name: 'estado', type: 'text', sample: 'Entregado', usage: 'filter' },
     ],
     quality: { read: 12518, duplicates: 38, out_of_period: 0, missing_dimension: 12 } },
-  { id: 's2', name: 'Inventario por bodega', kind: 'google_sheets', detail: 'Google Sheets · sincroniza cada día', rows: 1860, updated_at: '2026-12-15T05:00:00-05:00', warnings: 0,
+  { id: 's2', name: 'Inventario por bodega', kind: 'google_sheets', detail: 'Google Sheets · sincroniza cada día', status: 'ready', error: null, rows: 1860, updated_at: '2026-12-15T05:00:00-05:00', warnings: 0,
     columns: [
       { name: 'fecha', type: 'date', sample: '2026-11-30', usage: 'period_date' },
       { name: 'bodega', type: 'text', sample: 'Cali', usage: 'dimension' },
@@ -182,7 +182,7 @@ export const sources = (): Source[] => [
       { name: 'rotacion', type: 'number', sample: '4,2', usage: 'measure' },
     ],
     quality: { read: 1860, duplicates: 0, out_of_period: 0, missing_dimension: 0 } },
-  { id: 's3', name: 'costos_logisticos.csv', kind: 'csv', detail: 'CSV · separado por punto y coma', rows: 412, updated_at: '2026-12-02T09:20:00-05:00', warnings: 2,
+  { id: 's3', name: 'costos_logisticos.csv', kind: 'csv', detail: 'CSV · separado por punto y coma', status: 'ready', error: null, rows: 412, updated_at: '2026-12-02T09:20:00-05:00', warnings: 2,
     columns: [
       { name: 'fecha', type: 'date', sample: '2026-11-03', usage: 'period_date' },
       { name: 'region', type: 'text', sample: 'Andina', usage: 'dimension' },
@@ -194,6 +194,7 @@ export const sources = (): Source[] => [
 /** The fake API does not open the file: any upload ends up with these columns. */
 export function finishReading(source: Source) {
   const sample = sources()[0]!
+  source.status = 'ready'
   source.columns = sample.columns
   source.rows = sample.rows
   source.quality = sample.quality

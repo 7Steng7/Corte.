@@ -15,6 +15,9 @@ export interface Source {
   name: string
   kind: 'excel' | 'csv' | 'google_sheets'
   detail: string
+  /** Files are read in the background; `error` says why one failed. */
+  status: 'reading' | 'ready' | 'failed'
+  error: string | null
   rows: number
   updated_at: string
   warnings: number

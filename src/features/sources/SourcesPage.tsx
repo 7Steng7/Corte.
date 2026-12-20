@@ -21,6 +21,7 @@ function Columns({ source }: { source: Source }) {
   const [usage, setUsage] = useState(() => Object.fromEntries(source.columns.map((c) => [c.name, c.usage])))
   const save = useUpdateColumns()
   const changed = source.columns.some((c) => usage[c.name] !== c.usage)
+  if (source.columns.length === 0 && source.status !== 'reading') return null
   if (source.columns.length === 0) {
     return <Card><p role="status" className="text-sm text-muted">Estamos leyendo las columnas de {source.name}. Aparecerán aquí en unos segundos.</p></Card>
   }
@@ -66,6 +67,15 @@ function Columns({ source }: { source: Source }) {
       </div>
     </section>
   )
+}
+
+function StatusText({ source: s }: { source: Source }) {
+  const [text, tone] =
+    s.status === 'reading' ? ['Leyendo…', 'text-muted']
+    : s.status === 'failed' ? ['No se pudo leer', 'text-bad']
+    : s.warnings ? [s.warnings === 1 ? '1 aviso' : `${s.warnings} avisos`, 'text-warn-text']
+    : ['Listo', 'text-good']
+  return <span className={`shrink-0 text-xs font-semibold ${tone}`}>{text}</span>
 }
 
 export function SourcesPage() {
@@ -126,9 +136,7 @@ export function SourcesPage() {
           >
             <span className="flex w-full justify-between gap-2">
               <strong>{s.name}</strong>
-              <span className={`text-xs font-semibold ${s.warnings ? 'text-warn-text' : 'text-good'}`}>
-                {s.columns.length === 0 ? 'Leyendo…' : s.warnings ? `${s.warnings} avisos` : 'Listo'}
-              </span>
+              <StatusText source={s} />
             </span>
             <span className="text-sm text-muted">{s.detail}</span>
             <span className="num text-sm">{formatValue(s.rows, 'integer')} filas · {s.columns.length} columnas</span>
@@ -140,14 +148,23 @@ export function SourcesPage() {
       {selected && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* The key changes when the columns arrive, so the form starts with them. */}
-          <Columns key={`${selected.id}-${selected.columns.length}`} source={selected} />
+          <div className="min-w-0 space-y-4">
+            {selected.status === 'failed' && (
+              <div role="alert" className="rounded-xl border border-bad bg-bad-soft p-4 text-sm">
+                <p className="font-semibold">No pudimos leer el último archivo de {selected.name}</p>
+                <p className="mt-1">{selected.error}</p>
+                {selected.columns.length > 0 && <p className="mt-1">Los datos anteriores siguen disponibles.</p>}
+              </div>
+            )}
+            <Columns key={`${selected.id}-${selected.columns.length}`} source={selected} />
+          </div>
           <aside className="space-y-3.5">
             <Card title="Calidad de los datos">
               <dl className="space-y-2 text-sm">
                 {[
                   ['Filas leídas', selected.quality.read],
                   ['Filas duplicadas (se omiten)', selected.quality.duplicates],
-                  ['Fechas fuera del mes', selected.quality.out_of_period],
+                  ['Filas sin fecha válida', selected.quality.out_of_period],
                   ['Filas sin dimensión', selected.quality.missing_dimension],
                 ].map(([label, value]) => (
                   <div key={label} className={`flex justify-between gap-3 ${label === 'Filas sin dimensión' && Number(value) > 0 ? 'text-warn-text' : ''}`}>
