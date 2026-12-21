@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as api from './api'
 
-export const useQuestions = () => useQuery({ queryKey: ['questions'], queryFn: api.listQuestions })
+export const useQuestions = () =>
+  useQuery({
+    queryKey: ['questions'],
+    queryFn: api.listQuestions,
+    // The API writes the suggestions in the background when a metric changes.
+    refetchOnMount: 'always',
+    refetchInterval: (query) => (query.state.data?.length === 0 ? 4_000 : false),
+  })
 export const useAsk = () => useMutation({ mutationFn: api.ask })
 
 export function useReview() {

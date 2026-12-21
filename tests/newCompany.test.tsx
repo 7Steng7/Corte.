@@ -53,3 +53,9 @@ it('asks for the first metric when the data is ready', async () => {
   renderApp('/')
   expect(await screen.findByRole('link', { name: 'Crear métrica' })).toHaveAttribute('href', '/metricas')
 })
+
+it('explains where the questions come from', async () => {
+  state.questions = []
+  renderApp('/preguntas')
+  expect(await screen.findByRole('heading', { name: 'Todavía no hay preguntas' })).toBeInTheDocument()
+})

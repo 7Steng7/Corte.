@@ -120,14 +120,16 @@ export function QuestionsPage() {
           {questions.isPending && <Loading />}
           {questions.isError && <ErrorNotice error={questions.error} onRetry={() => void questions.refetch()} />}
           {suggested.length > 0 && (
-            <Card title="Sugeridas por la IA" actions={<Pill>{suggested.length} por aprobar</Pill>}>
-              <p className="mb-3 text-sm text-muted">Salen de tus métricas. Cada una trae otras formas de preguntarlo para reconocer tu redacción.</p>
+            <Card title="Sugeridas" actions={<Pill>{suggested.length} por aprobar</Pill>}>
+              <p className="mb-3 text-sm text-muted">Salen de tus métricas. Corte solo responde las que apruebes.</p>
               <ul className="space-y-2.5">
                 {suggested.map((q) => (
                   <li key={q.id} className="space-y-2 rounded-lg border border-line p-3.5">
                     <p className="font-semibold">{q.text}</p>
                     <p className="text-xs text-muted">{q.metric}</p>
-                    <p className="text-xs text-muted">También se reconoce como: {q.variants.map((v) => `“${v}”`).join(' · ')}</p>
+                    {q.variants.length > 0 && (
+                      <p className="text-xs text-muted">También se reconoce como: {q.variants.map((v) => `“${v}”`).join(' · ')}</p>
+                    )}
                     <div className="flex gap-4 text-sm">
                       <button type="button" onClick={() => review.approve.mutate(q.id)} className="font-semibold text-accent-text underline">Aprobar</button>
                       <button type="button" onClick={() => review.dismiss.mutate(q.id)} className="text-muted underline">Descartar</button>
@@ -137,7 +139,12 @@ export function QuestionsPage() {
               </ul>
             </Card>
           )}
-          {questions.data && (
+          {questions.data?.length === 0 && (
+            <Card title="Todavía no hay preguntas">
+              <p className="text-sm text-muted">Corte las propone cuando creas una métrica. Pueden tardar unos segundos en aparecer.</p>
+            </Card>
+          )}
+          {approved.length > 0 && (
             <Card title="Aprobadas" actions={<span className="num text-sm text-muted">{approved.length}</span>}>
               <ul>
                 {approved.map((q) => (
