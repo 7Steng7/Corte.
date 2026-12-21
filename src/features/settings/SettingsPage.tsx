@@ -10,6 +10,8 @@ import { useRotateBiLink, useSettings, useUpdateSettings } from './queries'
 
 const usd = (v: number) => `USD ${new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)}`
 
+const megabytes = (v: number) => (v < 0.1 ? 'menos de 0,1 MB' : `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(v)} MB`)
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3 text-sm">
@@ -26,6 +28,8 @@ export function SettingsPage() {
   const { user, company } = useSession()
   const [copied, setCopied] = useState(false)
   const [confirmRotate, setConfirmRotate] = useState(false)
+  // Keeping fewer months deletes data, so it is confirmed first.
+  const [fewerMonths, setFewerMonths] = useState<number>()
 
   if (settings.isPending) return <Loading />
   if (settings.isError) return <ErrorNotice error={settings.error} onRetry={() => void settings.refetch()} />
@@ -126,12 +130,26 @@ export function SettingsPage() {
           <div className="space-y-3.5">
             <div>
               <label htmlFor="ret" className="mb-1.5 block text-sm font-semibold">Conservar los datos subidos</label>
-              <select id="ret" value={s.retention_months} onChange={(e) => update.mutate({ retention_months: Number(e.target.value) })} className={inputClass}>
+              <select id="ret" value={fewerMonths ?? s.retention_months} onChange={(e) => {
+                const months = Number(e.target.value)
+                if (months < s.retention_months) return setFewerMonths(months)
+                setFewerMonths(undefined)
+                if (months !== s.retention_months) update.mutate({ retention_months: months })
+              }} className={inputClass}>
                 {[13, 25, 37].map((m) => <option key={m} value={m}>{m} meses{m === 25 ? ' (predeterminado)' : ''}</option>)}
               </select>
             </div>
+            {fewerMonths !== undefined && (
+              <div role="alertdialog" aria-label="Conservar menos datos" className="space-y-2 rounded-lg border border-line bg-raised p-3 text-sm">
+                <p>Los datos de hace más de {fewerMonths} meses se borran a partir de mañana y no se pueden recuperar. ¿Continuar?</p>
+                <div className="flex gap-2">
+                  <Button onClick={() => { update.mutate({ retention_months: fewerMonths }); setFewerMonths(undefined) }}>Conservar {fewerMonths} meses</Button>
+                  <Button variant="subtle" onClick={() => setFewerMonths(undefined)}>Cancelar</Button>
+                </div>
+              </div>
+            )}
             <p className="text-sm text-muted">Los reportes aprobados se conservan aparte, aunque se borren los datos con los que se calcularon.</p>
-            <Row label="Datos guardados" value={`${s.stored.months} meses · ${s.stored.megabytes} MB`} />
+            <Row label="Datos guardados" value={`${s.stored.months} ${s.stored.months === 1 ? 'mes' : 'meses'} · ${megabytes(s.stored.megabytes)}`} />
           </div>
         </Card>
 
