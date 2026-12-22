@@ -2,7 +2,7 @@
 
 Corte prepara solo el reporte mensual de una empresa: calcula las métricas con sus datos, redacta el análisis con IA y revisa que cada cifra del texto coincida con los datos antes de publicarlo.
 
-> **Estado:** en desarrollo. El panel web ya funciona con datos de ejemplo; el backend está en construcción.
+> **Estado:** versión demo. Panel y API ya recorren todo el flujo, de subir los datos a publicar el reporte; sigue la puesta en producción.
 
 ![Inicio: el mes de un vistazo](docs/mockups/escritorio-02-inicio.png)
 
@@ -52,7 +52,7 @@ La variable `VITE_DEMO` elige la versión: `true` abre la demo y `false` conecta
 
 ## Tecnología
 
-Este repositorio es el panel web: React · TypeScript · Tailwind CSS. El backend (FastAPI · DuckDB · MongoDB Atlas · Claude) vive en su propio repositorio.
+Este repositorio es el panel web: React · TypeScript · Tailwind CSS. El backend (FastAPI · DuckDB · MongoDB Atlas · Claude) vive en [su propio repositorio](https://github.com/7Steng7/Corte---Backend).
 
 ---
 
